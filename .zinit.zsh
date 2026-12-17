@@ -27,22 +27,26 @@ zinit snippet OMZL::misc.zsh
 
 # oh my zsh plugins
 zinit snippet OMZP::git
-zinit snippet OMZP::pip
-zinit snippet OMZP::aws
-zinit snippet OMZP::extract
-zinit snippet OMZP::docker-compose
 zinit snippet OMZP::kubectl
-zinit snippet OMZP::brew
+if [[ ${K8S_NODE:-} != true ]]; then
+    zinit snippet OMZP::pip
+    zinit snippet OMZP::aws
+    zinit snippet OMZP::extract
+    zinit snippet OMZP::docker-compose
+    zinit snippet OMZP::brew
+fi
 
 # zsh-users
 zinit ice blockf; zinit light zsh-users/zsh-completions
 zinit light zsh-users/zsh-autosuggestions
 zinit light zsh-users/zsh-syntax-highlighting
 
-# misc
-zinit ice as"null" fpath"."; zinit light nobeans/zsh-sdkman
-zinit light djui/alias-tips
-zinit ice as"null" fpath"."; zinit light sawadashota/go-task-completions
+# Development-only plugins
+if [[ ${K8S_NODE:-} != true ]]; then
+    zinit ice as"null" fpath"."; zinit light nobeans/zsh-sdkman
+    zinit light djui/alias-tips
+    zinit ice as"null" fpath"."; zinit light sawadashota/go-task-completions
+fi
 
 # Initialize completion once (after all plugins/snippets added to fpath).
 zmodload zsh/complist
@@ -55,12 +59,15 @@ zstyle ':completion:*' menu select
 DISABLE_UPDATE_PROMPT=true
 DISABLE_AUTO_UPDATE=true
 
-if ! type jump > /dev/null; then
-else
-    eval "$(jump shell --bind=z)"
-fi
+if [[ ${K8S_NODE:-} != true ]]; then
+    if (( $+commands[jump] )); then
+        eval "$(jump shell --bind=z)"
+    fi
 
-eval "$(task --completion zsh)"
+    if (( $+commands[task] )); then
+        eval "$(task --completion zsh)"
+    fi
+fi
 
 function zinit_update() {
     zinit update --all

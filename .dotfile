@@ -6,17 +6,17 @@ fi
 
 # ENVS
 export EGET_BIN=~/.local/bin
-export PATH=/usr/bin:~/bin/:~/.local/bin:~/.yarn/bin:$HOME/go/bin:$GOPATH/bin:$PATH
-
-# Sourcing tools
-[[ ! -f $HOME/.sdkman/bin/sdkman-init.sh ]] || source $HOME/.sdkman/bin/sdkman-init.sh
+if [[ ${K8S_NODE:-} == true ]]; then
+    export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+else
+    export PATH=/usr/bin:~/bin/:~/.local/bin:~/.yarn/bin:$HOME/go/bin:$GOPATH/bin:$PATH
+    [[ ! -f $HOME/.sdkman/bin/sdkman-init.sh ]] || source "$HOME/.sdkman/bin/sdkman-init.sh"
+fi
 
 #
 # This is the main dotfiles which will source all other dotfiles.
 # Only this file must be sourced in your ~/.zshrc
 #
-
-[[ ! -f ~/dotfiles/.p10k.zsh ]] || source ~/dotfiles/.p10k.zsh
 
 export EDITOR="/usr/bin/nano"
 
@@ -26,10 +26,24 @@ export TERM="xterm-256color"
 # Do fully highlight directories
 export LS_COLORS="ow=1;34:tw=1;34:"
 
-# Load dotfiles modules.
+# Load the shared shell framework and theme on all machines.
 #   ~/dotfiles/.extra and ~/dotfiles/.local can be used for settings you don’t want to commit,
 #   Use it to configure your PATH, thus it being first in line.
-for file in ~/dotfiles/.{zinit.zsh,powerlevel10k.zsh,extra,exports,aliases,functions,local,install.zsh}; do
+for file in ~/dotfiles/.{zinit.zsh,powerlevel10k.zsh}; do
+    [ -r "$file" ] && source "$file"
+done
+unset file
+
+# k3s nodes keep the prompt and core plugins, but skip development extras.
+if [[ ${K8S_NODE:-} == true ]]; then
+    [[ ! -f ~/dotfiles/k3s.zsh ]] || source ~/dotfiles/k3s.zsh
+    return
+fi
+
+# Load development and machine-specific dotfile modules.
+#   ~/dotfiles/.extra and ~/dotfiles/.local can be used for settings you don’t want to commit,
+#   Use it to configure your PATH, thus it being first in line.
+for file in ~/dotfiles/.{extra,exports,aliases,functions,local,install.zsh}; do
     [ -r "$file" ] && source "$file"
 done
 unset file
@@ -43,7 +57,7 @@ fi
 # Load kubernetes if kubectl is installed
 if command -v k3s &> /dev/null
 then
-    [ -f ~/dotfiles/.k3s.zsh ] && source ~/dotfiles/.k3s.zsh
+    [ -f ~/dotfiles/k3s.zsh ] && source ~/dotfiles/k3s.zsh
 fi
 
 
