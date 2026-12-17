@@ -34,6 +34,9 @@ for file in ~/dotfiles/.{zinit.zsh,powerlevel10k.zsh}; do
 done
 unset file
 
+# Define installer functions on all machines; installation only runs when called.
+[[ ! -r ~/dotfiles/.install.zsh ]] || source ~/dotfiles/.install.zsh
+
 # k3s nodes keep the prompt and core plugins, but skip development extras.
 if [[ ${K8S_NODE:-} == true ]]; then
     [[ ! -f ~/dotfiles/k3s.zsh ]] || source ~/dotfiles/k3s.zsh
@@ -43,7 +46,7 @@ fi
 # Load development and machine-specific dotfile modules.
 #   ~/dotfiles/.extra and ~/dotfiles/.local can be used for settings you don’t want to commit,
 #   Use it to configure your PATH, thus it being first in line.
-for file in ~/dotfiles/.{extra,exports,aliases,functions,local,install.zsh}; do
+for file in ~/dotfiles/.{extra,exports,aliases,functions,local}; do
     [ -r "$file" ] && source "$file"
 done
 unset file

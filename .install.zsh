@@ -5,6 +5,10 @@ if [[ ${DEBUG_ZSH} ]]; then
 fi
 
 function install_plugins(){
+    if [[ ${K8S_NODE:-} == true ]]; then
+        install_zinit
+        return
+    fi
 
     # Get OS name
     CURRENT_OS=`uname`
@@ -28,23 +32,18 @@ function install_plugins(){
         fi
     fi
 
+    install_zinit
+
+    install-release config --path ~/.local/bin
+}
+
+function install_zinit(){
     local zinit_home="${XDG_DATA_HOME:-${HOME}/.local/share}/zinit/zinit.git"
     if [[ -d "$zinit_home" ]]; then
         echo "Zinit is already installed."
     else
         mkdir -p "$(dirname "$zinit_home")"
         git clone --depth=1 https://github.com/zdharma-continuum/zinit.git "$zinit_home"
-    fi
-
-    install-release config --path ~/.local/bin
-
-    # ZSH= sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
-
-    if grep -Fxq "source ~/dotfiles/.dotfile" ~/.zshrc
-    then
-        # code if found
-    else
-        echo "source ~/dotfiles/.dotfile" >> ~/.zshrc
     fi
 }
 
